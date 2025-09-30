@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kısa Semptom Envanteri (KSE)</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --light-color: #ecf0f1;
+            --border-color: #bdc3c7;
+            --success-color: #27ae60;
+            --warning-color: #e74c3c;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .question:last-child {
+            border-bottom: none;
+        }
+        
+        .question-text {
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .option {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .option input {
+            display: none;
+        }
+        
+        .option label {
+            display: block;
+            padding: 10px;
+            text-align: center;
+            background-color: var(--light-color);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option input:checked + label {
+            background-color: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-category {
+            font-weight: 500;
+        }
+        
+        .result-value {
+            font-weight: 600;
+        }
+        
+        .normal {
+            color: var(--success-color);
+        }
+        
+        .warning {
+            color: var(--warning-color);
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: var(--light-color);
+            border-radius: 5px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--secondary-color);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .options {
+                flex-direction: column;
+            }
+            
+            .option {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Kısa Semptom Envanteri (KSE)</h1>
+        <p>Nene Hatun KMTAL</p>
+    </header>
+    
+    <div class="container">
+        <div class="card" id="user-info">
+            <h2>Kişisel Bilgiler</h2>
+            <div class="form-group">
+                <label for="user-name">Adı-Soyadı:</label>
+                <input type="text" id="user-name" placeholder="Adınızı ve soyadınızı giriniz">
+            </div>
+            <button class="btn" id="start-test">Teste Başla</button>
+        </div>
+        
+        <div class="card" id="test-form" style="display: none;">
+            <h2>Kısa Semptom Envanteri</h2>
+            <p>Aşağıda belirtilen sorundan ne ölçüde rahatsız olmaktasınız?</p>
+            <p><strong>Ölçek:</strong> 0: Hiç, 1: Biraz, 2: Orta, 3: Oldukça, 4: Aşırı</p>
+            
+            <div id="questions-container">
+                <!-- Sorular JavaScript ile buraya eklenecek -->
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar"></div>
+            </div>
+            <p id="progress-text">0/53 soru cevaplandı</p>
+            
+            <button class="btn" id="calculate-results">Sonuçları Hesapla</button>
+        </div>
+        
+        <div class="card results" id="results">
+            <h2>Değerlendirme Sonuçları</h2>
+            <div id="results-container">
+                <!-- Sonuçlar JavaScript ile buraya eklenecek -->
+            </div>
+            <button class="btn" id="restart-test">Testi Yeniden Başlat</button>
+        </div>
+    </div>
+
+    <script>
+        // Sorular listesi
+        const questions = [
+            "İçinizdeki sinirlilik ve titreme hali",
+            "Baygınlık , baş dönmesi",
+            "Bir başka kişinin sizin düşüncelerinizi kontrol edeceği fikri",
+            "Başınıza gelen sıkıntılardan  dolayı başkalarının suçlu olduğu duygusu",
+            "Olayları hatırlamada güçlük",
+            "Çok kolayca kızıp öfkelenme",
+            "Göğüs ( kalp ) bölgesinde ağrılar",
+            "Meydanlık(açık) yerlerden korkma duygusu.",
+            "Yaşamınıza son verme düşüncesi.",
+            "İnsanların çoğuna güvenilemeyeciği hissi.",
+            "İştahta bozukluklar.",
+            "Hiçbir nedeni olmayan ani korkular.",
+            "Kontrol edemediğiniz duygu patlamaları.",
+            "Başka insanlarla beraberken bile yalnızlık hissetme.",
+            "İşleri bitirme konusunda kendini engellenmiş  hissetme.",
+            "Yalnızlık  hissetme.",
+            "Hüzünlü, kederli  hissetme.",
+            "Hiçbir şeye ilgi duymamak.",
+            "Kendini ağlamaklı  hissetme.",
+            "Kolayca incinebilme , kırılma.",
+            "İnsanların sizi sevmediğini, size kötü davrandığına inanma.",
+            "Kendini diğer insanlardan daha aşağı görmek.",
+            "Mide bozukluğu,bulantı.",
+            "Diğer insanların sizi gözlediği ya da hakkınızda konuştuğu duygusu.",
+            "Uykuya dalmada güçlük.",
+            "Yaptığınız şeyleri tekrar tekrar doğru mu diye kontrol etmek.",
+            "Karar vermede güçlükler.",
+            "Otobüs,tren, metro gibi umumi vasıtalarla seyahatlerden korkma.",
+            "Nefes darlığı , nefessiz kalma.",
+            "Sıcak,soğuk basmaları.",
+            "Sizi korkuttuğu için bazı eşya yer ya da etkinliklerden uzak kalmaya çalışmak.",
+            "Kafanızın bomboş kalması.",
+            "Bedeninizin bazı bölgelerinde uyuşmalar,karıncalanmalar.",
+            "Hatalarınız için cezalandırılmanız gerektiği  düşüncesi.",
+            "Gelecekle ilgili umutsuzluk duyguları.",
+            "Dikkati bir şey üzerine toplamada güçlük.",
+            "Bedenin bazı bölgelerinde ,zayıflık, güçsüzlük hissi.",
+            "Kendini gergin ve tedirgin hissetme.",
+            "Ölme ve ölüm üzerine düşünceler.",
+            "Birini dövme, ona zarar verme yaralama isteği.",
+            "Birşeyleri kırma ,dökme isteği.",
+            "Diğer insanların  yanında iken yanlış bir şey yapmamaya çalışmak.",
+            "Kalabalıklardan rahatsızlık duymak.",
+            "Başka insanlara hiç yakınlık duymamak.",
+            "Dehşet ve panik nöbetleri.",
+            "Sık sık tartışmaya girmek.",
+            "Yalnız kalındığında sinirlilik  hissetme.",
+            "Başarılarınıza  rağmen  diğer insanlardan yeterince takdir görmemek.",
+            "Kendini  yerinde duramayacak kadar tedirginlik hissetmek.",
+            "Kendini değersiz görme duygusu.",
+            "Eğer izin verirseniz insanların sizi sömüreceği duygusu.",
+            "Suçluluk duyguları.",
+            "Aklınızda bir bozukluk olduğu fikri."
+        ];
+
+        // Alt ölçekler ve ilgili soruların indeksleri
+        const subscales = {
+            "SOMATİZASYON (Bedensel Yakınmalar)": [1, 2, 7, 23, 29, 30, 33, 37],
+            "OBSESİF-KOMP.SEMP. ( Takıntılar)": [3, 26, 32, 36, 42, 43, 46],
+            "KİŞİLERARASI DUYARL.": [4, 10, 21, 22, 44, 48, 51],
+            "DEPRESYON": [5, 14, 15, 16, 17, 18, 19, 20, 35, 50, 52],
+            "ANKSİYETE - KAYGI": [6, 12, 13, 25, 31, 38, 45, 49],
+            "HOSTİLİTE (ÖFKE-DÜŞMANLIK)": [11, 24, 40, 41, 47],
+            "FOBİK ANKSİYETE": [8, 28, 31, 43],
+            "PARANOİD DÜŞÜNCEL.(ŞÜPHE)": [3, 10, 21, 24, 34, 44, 51],
+            "PSİKOTİZM": [9, 27, 39, 53],
+            "EK MADDELER": [32, 36, 38, 45]
+        };
+
+        // DOM elementleri
+        const userInfoCard = document.getElementById('user-info');
+        const testFormCard = document.getElementById('test-form');
+        const resultsCard = document.getElementById('results');
+        const questionsContainer = document.getElementById('questions-container');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const startTestBtn = document.getElementById('start-test');
+        const calculateResultsBtn = document.getElementById('calculate-results');
+        const restartTestBtn = document.getElementById('restart-test');
+        const resultsContainer = document.getElementById('results-container');
+        const userNameInput = document.getElementById('user-name');
+
+        // Testi başlat
+        startTestBtn.addEventListener('click', function() {
+            if (userNameInput.value.trim() === '') {
+                alert('Lütfen adınızı ve soyadınızı giriniz.');
+                return;
+            }
+            
+            userInfoCard.style.display = 'none';
+            testFormCard.style.display = 'block';
+            renderQuestions();
+        });
+
+        // Soruları oluştur
+        function renderQuestions() {
+            questionsContainer.innerHTML = '';
+            
+            questions.forEach((question, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question';
+                questionElement.innerHTML = `
+                    <div class="question-text">${index + 1}. ${question}</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q${index}-0" name="q${index}" value="0">
+                            <label for="q${index}-0">0: Hiç</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q${index}-1" name="q${index}" value="1">
+                            <label for="q${index}-1">1: Biraz</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q${index}-2" name="q${index}" value="2">
+                            <label for="q${index}-2">2: Orta</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q${index}-3" name="q${index}" value="3">
+                            <label for="q${index}-3">3: Oldukça</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q${index}-4" name="q${index}" value="4">
+                            <label for="q${index}-4">4: Aşırı</label>
+                        </div>
+                    </div>
+                `;
+                questionsContainer.appendChild(questionElement);
+            });
+            
+            // İlerleme çubuğunu güncelle
+            updateProgressBar();
+            
+            // Radyo butonlarına değişiklik dinleyicisi ekle
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', updateProgressBar);
+            });
+        }
+
+        // İlerleme çubuğunu güncelle
+        function updateProgressBar() {
+            const totalQuestions = questions.length;
+            const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+            const progressPercentage = (answeredQuestions / totalQuestions) * 100;
+            
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `${answeredQuestions}/${totalQuestions} soru cevaplandı`;
+        }
+
+        // Sonuçları hesapla
+        calculateResultsBtn.addEventListener('click', function() {
+            const totalQuestions = questions.length;
+            const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+            
+            if (answeredQuestions < totalQuestions) {
+                alert(`Lütfen tüm soruları cevaplayın. (${answeredQuestions}/${totalQuestions} cevaplandı)`);
+                return;
+            }
+            
+            // Tüm cevapları topla
+            const answers = [];
+            for (let i = 0; i < totalQuestions; i++) {
+                const selectedOption = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selectedOption) {
+                    answers.push(parseInt(selectedOption.value));
+                } else {
+                    answers.push(0);
+                }
+            }
+            
+            // Alt ölçek puanlarını hesapla
+            const subscaleScores = {};
+            for (const [subscale, questionIndices] of Object.entries(subscales)) {
+                let total = 0;
+                questionIndices.forEach(index => {
+                    // İndeksler 1'den başladığı için -1 yapıyoruz
+                    total += answers[index - 1];
+                });
+                subscaleScores[subscale] = total / questionIndices.length;
+            }
+            
+            // Sonuçları göster
+            displayResults(subscaleScores);
+            
+            testFormCard.style.display = 'none';
+            resultsCard.style.display = 'block';
+        });
+
+        // Sonuçları göster
+        function displayResults(subscaleScores) {
+            resultsContainer.innerHTML = `
+                <div class="result-item">
+                    <div class="result-category">Değerlendirilen Kişi:</div>
+                    <div class="result-value">${userNameInput.value}</div>
+                </div>
+            `;
+            
+            for (const [subscale, score] of Object.entries(subscaleScores)) {
+                const roundedScore = Math.round(score * 100) / 100;
+                const isNormal = roundedScore < 1.5; // Normal sınırı 1.5 olarak belirledim
+                
+                resultsContainer.innerHTML += `
+                    <div class="result-item">
+                        <div class="result-category">${subscale}</div>
+                        <div class="result-value ${isNormal ? 'normal' : 'warning'}">
+                            ${roundedScore} - ${isNormal ? 'NORMAL' : 'YÜKSEK'}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Genel Toplam Puan
+            const totalScore = Object.values(subscaleScores).reduce((sum, score) => sum + score, 0) / Object.keys(subscaleScores).length;
+            const roundedTotalScore = Math.round(totalScore * 100) / 100;
+            const isTotalNormal = roundedTotalScore < 1.5;
+            
+            resultsContainer.innerHTML += `
+                <div class="result-item" style="margin-top: 20px; border-top: 2px solid #333; padding-top: 15px;">
+                    <div class="result-category" style="font-weight: bold;">GENEL TOPLAM PUAN</div>
+                    <div class="result-value ${isTotalNormal ? 'normal' : 'warning'}" style="font-weight: bold;">
+                        ${roundedTotalScore} - ${isTotalNormal ? 'NORMAL' : 'YÜKSEK'}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Testi yeniden başlat
+        restartTestBtn.addEventListener('click', function() {
+            resultsCard.style.display = 'none';
+            userInfoCard.style.display = 'block';
+            document.querySelector('form').reset();
+            progressBar.style.width = '0%';
+            progressText.textContent = '0/53 soru cevaplandı';
+        });
+    </script>
+</body>
+</html>
